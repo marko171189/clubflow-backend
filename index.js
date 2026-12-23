@@ -5,6 +5,8 @@ import db from "./database/db.js";
 
 import auth_router from "./routes/auth.js";
 
+import members_router from "./routes/members.js";
+
 const app = express();
 
 const PORT = 3000;
@@ -12,6 +14,7 @@ const PORT = 3000;
 app.use(express.json());
 app.use(cors());
 app.use("/api/auth", auth_router);
+app.use("/api/members", members_router);
 
 // ---------------------------------------------------------
 app.get("/", function (req, res) {
