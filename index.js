@@ -7,6 +7,10 @@ import auth_router from "./routes/auth.js";
 
 import members_router from "./routes/members.js";
 
+import membership_fees_router from "./routes/membership_fees.js";
+
+import payments_router from "./routes/payments.js";
+
 const app = express();
 
 const PORT = 3000;
@@ -15,6 +19,8 @@ app.use(express.json());
 app.use(cors());
 app.use("/api/auth", auth_router);
 app.use("/api/members", members_router);
+app.use("/api/membership_fees", membership_fees_router);
+app.use("/api/payments", payments_router);
 
 // ---------------------------------------------------------
 app.get("/", function (req, res) {
