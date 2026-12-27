@@ -93,8 +93,6 @@ CREATE TABLE measurements (
     weight DECIMAL(5,2) NOT NULL,
 
     FOREIGN KEY (member_id) REFERENCES members(id),
-    CHECK (height > 0),
-    CHECK (weight > 0)
+    CHECK (height BETWEEN 120 AND 250),
+    CHECK (weight BETWEEN 25 AND 250)
 );
-
-SHOW TABLES;
