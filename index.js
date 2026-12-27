@@ -11,6 +11,10 @@ import membership_fees_router from "./routes/membership_fees.js";
 
 import payments_router from "./routes/payments.js";
 
+import trainings_router from "./routes/trainings.js";
+
+import attendance_router from "./routes/attendance.js";
+
 const app = express();
 
 const PORT = 3000;
@@ -21,6 +25,8 @@ app.use("/api/auth", auth_router);
 app.use("/api/members", members_router);
 app.use("/api/membership_fees", membership_fees_router);
 app.use("/api/payments", payments_router);
+app.use("/api/trainings", trainings_router);
+app.use("/api/attendance", attendance_router);
 
 // ---------------------------------------------------------
 app.get("/", function (req, res) {
