@@ -17,6 +17,8 @@ import attendance_router from "./routes/attendance.js";
 
 import measurements_router from "./routes/measurements.js";
 
+import settings_router from "./routes/settings.js";
+
 const app = express();
 
 const PORT = 3000;
@@ -30,6 +32,7 @@ app.use("/api/payments", payments_router);
 app.use("/api/trainings", trainings_router);
 app.use("/api/attendance", attendance_router);
 app.use("/api/measurements", measurements_router);
+app.use("/api/settings", settings_router);
 
 // ---------------------------------------------------------
 app.get("/", function (req, res) {
