@@ -29,17 +29,17 @@ router.get("/:training_id", async function (req, res) {
 
     const [training_members] = await db.execute(
       `SELECT attendance.id,
-       attendance.training_id,
-       attendance.member_id,
-       members.first_name,
-       members.last_name,
-       trainings.training_date
-FROM attendance
-INNER JOIN members ON attendance.member_id = members.id
-INNER JOIN trainings ON attendance.training_id = trainings.id
-WHERE trainings.id = ?
-AND trainings.club_id = ?
-AND members.club_id = ?`,
+        attendance.training_id,
+        attendance.member_id,
+        members.first_name,
+        members.last_name,
+        trainings.training_date
+        FROM attendance
+        INNER JOIN members ON attendance.member_id = members.id
+        INNER JOIN trainings ON attendance.training_id = trainings.id
+        WHERE trainings.id = ?
+        AND trainings.club_id = ?
+        AND members.club_id = ?`,
       [training_id, club_id, club_id],
     );
 
@@ -73,16 +73,16 @@ router.get("/member/:member_id", async function (req, res) {
 
     const [member_attendance] = await db.execute(
       `SELECT attendance.id, 
-	   attendance.member_id, 
-       members.first_name, 
-       members.last_name, 
-       attendance.training_id, 
-       trainings.training_date
-FROM attendance 
-INNER JOIN members ON attendance.member_id = members.id
-INNER JOIN trainings ON attendance.training_id = trainings.id
-WHERE members.id = ? AND members.club_id = ? AND trainings.club_id = ?
-ORDER BY trainings.training_date DESC;`,
+        attendance.member_id, 
+        members.first_name, 
+        members.last_name, 
+        attendance.training_id, 
+        trainings.training_date
+        FROM attendance 
+        INNER JOIN members ON attendance.member_id = members.id
+        INNER JOIN trainings ON attendance.training_id = trainings.id
+        WHERE members.id = ? AND members.club_id = ? AND trainings.club_id = ?
+        ORDER BY trainings.training_date DESC;`,
       [member_id, club_id, club_id],
     );
 
@@ -169,10 +169,10 @@ router.delete("/:id", async function (req, res) {
   try {
     const [results] = await db.execute(
       `DELETE attendance
-FROM attendance
-INNER JOIN trainings ON attendance.training_id = trainings.id
-WHERE attendance.id = ?
-AND trainings.club_id = ?;`,
+        FROM attendance
+        INNER JOIN trainings ON attendance.training_id = trainings.id
+        WHERE attendance.id = ?
+        AND trainings.club_id = ?;`,
       [attendance_id, club_id],
     );
 

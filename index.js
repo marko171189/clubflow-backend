@@ -19,6 +19,8 @@ import measurements_router from "./routes/measurements.js";
 
 import settings_router from "./routes/settings.js";
 
+import statistics_router from "./routes/statistics.js";
+
 const app = express();
 
 const PORT = 3000;
@@ -33,6 +35,7 @@ app.use("/api/trainings", trainings_router);
 app.use("/api/attendance", attendance_router);
 app.use("/api/measurements", measurements_router);
 app.use("/api/settings", settings_router);
+app.use("/api/statistics", statistics_router);
 
 // ---------------------------------------------------------
 app.get("/", function (req, res) {

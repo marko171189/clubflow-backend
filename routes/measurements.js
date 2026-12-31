@@ -27,16 +27,16 @@ router.get("/member/:member_id", async function (req, res) {
 
     const [member_measurements] = await db.execute(
       `SELECT measurements.id,
-       measurements.member_id,
-       members.first_name,
-       members.last_name,
-       measurements.measurement_date,
-       measurements.height,
-       measurements.weight
-FROM members
-INNER JOIN measurements ON members.id = measurements.member_id
-WHERE measurements.member_id = ? AND members.club_id = ?
-ORDER BY measurements.measurement_date DESC;`,
+        measurements.member_id,
+        members.first_name,
+        members.last_name,
+        measurements.measurement_date,
+        measurements.height,
+        measurements.weight
+        FROM members
+        INNER JOIN measurements ON members.id = measurements.member_id
+        WHERE measurements.member_id = ? AND members.club_id = ?
+        ORDER BY measurements.measurement_date DESC;`,
       [member_id, club_id],
     );
 
@@ -172,11 +172,11 @@ router.put("/:id", async function (req, res) {
   try {
     const [results] = await db.execute(
       `UPDATE measurements
-INNER JOIN members ON measurements.member_id = members.id
-SET measurements.measurement_date = ?,
-    measurements.height = ?,
-    measurements.weight = ?
-WHERE measurements.id = ? AND members.club_id = ?;`,
+        INNER JOIN members ON measurements.member_id = members.id
+        SET measurements.measurement_date = ?,
+        measurements.height = ?,
+        measurements.weight = ?
+        WHERE measurements.id = ? AND members.club_id = ?;`,
       [measurement_date, height, weight, measurement_id, club_id],
     );
 

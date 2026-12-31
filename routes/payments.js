@@ -13,20 +13,20 @@ router.get("/", async function (req, res) {
   try {
     const [results] = await db.execute(
       `SELECT
-          payments.id,
-          payments.membership_fee_id,
-          members.first_name,
-          members.last_name,
-          membership_fees.year,
-          membership_fees.month,
-          payments.amount,
-          payments.payment_date
-      FROM payments
-      INNER JOIN membership_fees
-          ON payments.membership_fee_id = membership_fees.id
-      INNER JOIN members
-          ON membership_fees.member_id = members.id
-      WHERE members.club_id = ?`,
+        payments.id,
+        payments.membership_fee_id,
+        members.first_name,
+        members.last_name,
+        membership_fees.year,
+        membership_fees.month,
+        payments.amount,
+        payments.payment_date
+        FROM payments
+        INNER JOIN membership_fees
+        ON payments.membership_fee_id = membership_fees.id
+        INNER JOIN members
+        ON membership_fees.member_id = members.id
+        WHERE members.club_id = ?`,
       [club_id],
     );
 
@@ -76,23 +76,48 @@ router.post("/", async function (req, res) {
     });
   }
 
+  const iznos_uplate = Math.round(amount * 100);
+
+  if (iznos_uplate <= 0 || iznos_uplate / 100 !== amount) {
+    return res.status(400).json({
+      message:
+        "Iznos uplate mora biti pozitivan i imati najvise dvije decimale!",
+    });
+  }
+
+  let connection;
+
   try {
-    const [results] = await db.execute(
+    connection = await db.getConnection();
+
+    // postavljanje izolacijske razine
+    await connection.query("SET TRANSACTION ISOLATION LEVEL READ COMMITTED");
+
+    // pocetak transakcije
+    await connection.beginTransaction();
+
+    // dohvacanje i zakljucavanje clanarine
+    const [results] = await connection.execute(
       `SELECT membership_fees.id, membership_fees.amount
         FROM membership_fees
         INNER JOIN members
-            ON membership_fees.member_id = members.id
-        WHERE membership_fees.id = ? AND members.club_id = ?`,
+        ON membership_fees.member_id = members.id
+        WHERE membership_fees.id = ? AND members.club_id = ?
+        FOR UPDATE`,
       [membership_fee_id, club_id],
     );
 
     if (results.length === 0) {
-      return res.status(404).json({ message: "Clanarina ne postoji!" });
+      await connection.rollback();
+
+      return res.status(404).json({
+        message: "Clanarina ne postoji!",
+      });
     }
 
     const iznos_clanarine = Number(results[0].amount);
 
-    const [payments] = await db.execute(
+    const [payments] = await connection.execute(
       `SELECT COALESCE(SUM(amount), 0) AS ukupno_uplaceno
         FROM payments
         WHERE membership_fee_id = ?`,
@@ -104,37 +129,49 @@ router.post("/", async function (req, res) {
     const dugovanje =
       Math.round(iznos_clanarine * 100) - Math.round(ukupno_uplaceno * 100);
 
-    const iznos_uplate = Math.round(amount * 100);
+    if (iznos_uplate > dugovanje) {
+      await connection.rollback();
 
-    if (iznos_uplate <= 0 || iznos_uplate / 100 !== amount) {
       return res.status(400).json({
-        message:
-          "Iznos uplate mora biti pozitivan i imati najvise dvije decimale!",
+        message: "Iznos uplate veći je od preostalog dugovanja!",
       });
     }
 
-    if (iznos_uplate > dugovanje) {
-      return res
-        .status(400)
-        .json({ message: "Iznos uplate veći je od preostalog dugovanja!" });
-    }
-
-    const [result] = await db.execute(
+    const [result] = await connection.execute(
       `INSERT INTO payments (membership_fee_id, amount, payment_date)
-    VALUES (?, ?, ?)`,
+        VALUES (?, ?, ?)`,
       [membership_fee_id, amount, payment_date],
     );
+
+    // potvrda transakcije
+    await connection.commit();
 
     return res.status(201).json({
       message: "Uplata uspjesno evidentirana!",
       id: result.insertId,
     });
   } catch (error) {
+    // ponistavanje transakcije
+    if (connection) {
+      try {
+        await connection.rollback();
+      } catch (rollback_error) {
+        console.log(rollback_error.message);
+        connection.destroy();
+        connection = null;
+      }
+    }
+
     console.log(error.message);
 
-    return res
-      .status(500)
-      .json({ message: "Greska prilikom evidentiranja uplate!" });
+    return res.status(500).json({
+      message: "Greska prilikom evidentiranja uplate!",
+    });
+  } finally {
+    // oslobadanje konekcije
+    if (connection) {
+      connection.release();
+    }
   }
 });
 
