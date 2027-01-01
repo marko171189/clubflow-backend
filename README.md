@@ -72,3 +72,9 @@ The database contains seven tables:
 
 API endpoints are tested using Postman.
 Protected endpoints require a JWT Bearer token.
+
+## API dokumentacija
+
+Specifikacija backenda izrađena je u Postmanu i obuhvaća svih 29 API ruta, podržane HTTP metode, JSON zahtjeve i primjere odgovora.
+
+[ClubFlow API – Postman dokumentacija](https://documenter.getpostman.com/view/30309468/2sBYPzXWiU)
