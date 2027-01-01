@@ -10,7 +10,7 @@ router.use(auth_middleware);
 router.get("/", async function (req, res) {
   try {
     const [rows] = await db.execute(
-      "SELECT * FROM members WHERE club_id = ? AND deleted_at IS NULL",
+      "SELECT * FROM members WHERE club_id = ? AND deleted_at IS NULL ORDER BY members.id DESC",
       [req.club_id],
     );
 
@@ -60,6 +60,46 @@ router.post("/", async function (req, res) {
     address = null,
     notes = null,
   } = podaci;
+
+  if (first_name.length > 50) {
+    return res.status(400).json({
+      message: "Ime ne smije imati vise od 50 znakova!",
+    });
+  }
+
+  if (last_name.length > 50) {
+    return res.status(400).json({
+      message: "Prezime ne smije imati vise od 50 znakova!",
+    });
+  }
+
+  const email_regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (
+    email !== null &&
+    (typeof email !== "string" ||
+      email.length > 100 ||
+      !email_regex.test(email))
+  ) {
+    return res.status(400).json({
+      message: "Neispravna e-mail adresa!",
+    });
+  }
+
+  if (phone !== null && (typeof phone !== "string" || phone.length > 30)) {
+    return res.status(400).json({ message: "Neispravan broj telefona!" });
+  }
+
+  if (
+    address !== null &&
+    (typeof address !== "string" || address.length > 150)
+  ) {
+    return res.status(400).json({ message: "Neispravna adresa!" });
+  }
+
+  if (notes !== null && typeof notes !== "string") {
+    return res.status(400).json({ message: "Neispravan unos napomene!" });
+  }
 
   const date_regex = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -188,6 +228,46 @@ router.put("/:id", async function (req, res) {
     address = null,
     notes = null,
   } = podaci;
+
+  if (first_name.length > 50) {
+    return res.status(400).json({
+      message: "Ime ne smije imati vise od 50 znakova!",
+    });
+  }
+
+  if (last_name.length > 50) {
+    return res.status(400).json({
+      message: "Prezime ne smije imati vise od 50 znakova!",
+    });
+  }
+
+  const email_regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (
+    email !== null &&
+    (typeof email !== "string" ||
+      email.length > 100 ||
+      !email_regex.test(email))
+  ) {
+    return res.status(400).json({
+      message: "Neispravna e-mail adresa!",
+    });
+  }
+
+  if (phone !== null && (typeof phone !== "string" || phone.length > 30)) {
+    return res.status(400).json({ message: "Neispravan broj telefona!" });
+  }
+
+  if (
+    address !== null &&
+    (typeof address !== "string" || address.length > 150)
+  ) {
+    return res.status(400).json({ message: "Neispravna adresa!" });
+  }
+
+  if (notes !== null && typeof notes !== "string") {
+    return res.status(400).json({ message: "Neispravan unos napomene!" });
+  }
 
   const date_regex = /^\d{4}-\d{2}-\d{2}$/;
 

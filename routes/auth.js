@@ -30,6 +30,24 @@ router.post("/register", async function (req, res) {
 
   const { name, username, email, password } = podaci;
 
+  if (name.length > 100) {
+    return res.status(400).json({
+      message: "Naziv kluba ne smije imati vise od 100 znakova!",
+    });
+  }
+
+  if (username.length > 50) {
+    return res.status(400).json({
+      message: "Korisnicko ime ne smije imati vise od 50 znakova!",
+    });
+  }
+
+  if (email.length > 100) {
+    return res.status(400).json({
+      message: "E-mail adresa ne smije imati vise od 100 znakova!",
+    });
+  }
+
   if (password.length < 8) {
     return res
       .status(400)

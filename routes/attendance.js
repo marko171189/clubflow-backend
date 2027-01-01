@@ -149,6 +149,12 @@ router.post("/", async function (req, res) {
       id: new_attendance.insertId,
     });
   } catch (error) {
+    if (error.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({
+        message: "Clan je vec evidentiran na ovom treningu!",
+      });
+    }
+
     console.log(error.message);
 
     return res
